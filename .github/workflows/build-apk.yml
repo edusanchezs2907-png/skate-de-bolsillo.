@@ -23,6 +23,14 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Arreglar nombres de archivos
+        run: |
+          for f in ./*; do
+            n=$(echo "$f" | sed -E 's/ \([0-9]+\)//')
+            if [ "$f" != "$n" ]; then cp -f "$f" "$n"; fi
+          done
+          ls
+
       - name: Instalar dependencias
         run: npm install
 
