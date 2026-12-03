@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E1A2B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<title>Skate de Bolsillo</title>
+<style>
+:root{
+  --ink:#0E1A2B; --panel:#16263D; --line:#2B4263; --txt:#F3F6FB; --mute:#93A8C6;
+  --yellow:#FFD23F; --pink:#FF4D8D; --mint:#3DDC97; --red:#FF5C5C;
+  --display:'Anton',Impact,'Arial Narrow',sans-serif;
+  --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --grip:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px) 0 0/6px 6px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--grip),var(--ink);color:var(--txt);font:16px/1.4 var(--body);overscroll-behavior:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.app{height:100%;max-width:560px;margin:0 auto;position:relative}
+.screen{display:none;flex-direction:column;gap:10px;height:100%;overflow-y:auto;
+  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.screen.on{display:flex}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar h2{font:400 26px/1 var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--yellow);min-width:0}
+.exit{flex:none;width:auto;min-width:88px;padding:8px 14px;min-height:40px}
+.brand{font:400 clamp(44px,15vw,68px)/.92 var(--display);color:var(--yellow);text-transform:uppercase;letter-spacing:.02em}
+.lbl{display:block;font-size:11px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+button{font:600 15px var(--body);color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;flex:1;min-height:46px;cursor:pointer}
+button:active{transform:scale(.98)}
+button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button.primary{background:var(--yellow);color:#1b1500;border-color:var(--yellow);font-size:18px;letter-spacing:.04em}
+button.pink{background:var(--pink);color:#fff;border-color:var(--pink)}
+.row{display:flex;gap:8px}
+.safe{border:2px solid var(--pink);border-radius:12px;padding:10px 12px;font-size:13px}
+.safe b{color:var(--pink)}
+#warn{border-radius:12px;padding:10px 12px;background:var(--red);color:#2a0606;font-weight:600;font-size:14px}
+
+/* foca entrenadora */
+.slot{flex:none;height:288px}
+.slot.small{height:226px}
+.slot.small .demo{transform:scale(.8);transform-origin:50% 0}
+.demo{position:relative;width:300px;height:280px;margin:0 auto;perspective:700px}
+.demo .floor{position:absolute;left:30px;right:30px;bottom:2px;height:26px;border-radius:50%;background:rgba(0,0,0,.35)}
+.seal{position:absolute;left:0;bottom:6px;width:300px;height:260px;overflow:visible}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bubble{position:absolute;left:0;top:0;max-width:66%;z-index:3;background:var(--txt);color:#10213a;padding:8px 12px;border-radius:14px;font-weight:700;font-size:14px;line-height:1.25}
+.bubble::after{content:"";position:absolute;right:18px;bottom:-9px;border:9px solid transparent;border-top-color:var(--txt);border-bottom:0}
+.phoneWrap{position:absolute;left:190px;top:146px;width:44px;height:84px;z-index:2}
+.ph{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{background:#2c3342;border:2px solid #11151f;display:flex;flex-direction:column;align-items:center;padding:6px 3px;gap:5px}
+.front .scr{width:30px;height:20px;background:#9fd18b;border-radius:3px;box-shadow:inset 0 0 0 1.5px #11151f}
+.front .nav{width:16px;height:6px;border-radius:3px;background:#6b778d}
+.keys{display:grid;grid-template-columns:repeat(3,8px);gap:3px}
+.keys i{height:5px;background:#aab4c5;border-radius:2px}
+.back{background:#3a4357;border:2px solid #11151f;transform:rotateY(180deg);display:flex;justify-content:center;padding-top:8px}
+.back i{width:14px;height:3px;border-radius:2px;background:#222a38;box-shadow:0 5px #222a38,0 10px #222a38}
+
+/* menu */
+.menuBtns{display:grid;gap:10px}
+.big{display:grid;gap:4px;text-align:left;padding:16px;min-height:88px}
+.big b{font:400 28px/1 var(--display);text-transform:uppercase;letter-spacing:.05em;color:var(--yellow)}
+.big span{font-weight:500;font-size:14px;color:var(--mute)}
+
+/* indice */
+.list{list-style:none;padding:0;display:grid;gap:8px}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.list .info{flex:1;min-width:0}
+.list .nm{font-weight:700;overflow-wrap:anywhere}
+.list .ds{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.list button{flex:none;width:auto;min-width:92px}
+.dots{letter-spacing:3px;color:var(--yellow);font-size:12px}
+
+/* aprender */
+.steps{display:grid;gap:8px;list-style:none;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font:400 15px var(--display)}
+.tname{font:400 clamp(34px,11vw,52px)/1 var(--display);text-transform:uppercase;color:var(--yellow);text-wrap:balance;overflow-wrap:anywhere}
+
+/* juego */
+.scores{display:flex;gap:18px;text-align:right}
+.scores b{font:400 28px/1 var(--display);font-variant-numeric:tabular-nums;display:block}
+.stage{flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;
+  border:2px solid var(--line);border-radius:18px;background:rgba(22,38,61,.6);padding:14px;overflow:hidden}
+.trick{font:400 clamp(40px,14vw,78px)/.95 var(--display);text-transform:uppercase;color:var(--yellow);text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
+.trick.long{font-size:clamp(30px,10vw,54px)}
+.trick.idle{color:var(--mute);font-size:clamp(28px,9vw,44px)}
+.trick.bail{color:var(--red);font-size:clamp(64px,24vw,120px)}
+.trick.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.4) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+.pts{font:600 17px var(--body);min-height:1.4em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.combo{display:flex;align-items:center;gap:14px;width:100%;max-width:360px}
+.mult{flex:none;width:64px;height:64px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;
+  font:400 30px/1 var(--display);transform:rotate(-8deg);box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--pink)}
+.mult.bump{animation:bump .3s}
+@keyframes bump{50%{transform:rotate(-8deg) scale(1.3)}}
+.meterWrap{flex:1;min-width:0;text-align:left}
+.meter{height:10px;border-radius:5px;background:var(--ink);border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:100%;background:var(--mint);transform-origin:left}
+.status{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.chip{padding:4px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;letter-spacing:.04em}
+.chip.air{background:var(--mint);color:#06281A;border-color:var(--mint)}
+.chip.err{background:var(--red);color:#2a0606;border-color:var(--red)}
+.spin{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right;min-width:0}
+.hist{list-style:none;padding:0;display:grid;gap:6px;max-height:20dvh;overflow:auto}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:var(--panel);font-size:14px}
+.hist li span:first-child{min-width:0;overflow-wrap:anywhere}
+.hist li span:last-child{color:var(--yellow);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sim{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.sim button{font-size:13px;min-height:40px;padding:8px}
+
+/* batalla */
+.letters{display:flex;gap:6px}
+.letters span{width:34px;height:40px;display:grid;place-items:center;border-radius:8px;border:2px solid var(--line);font:400 24px var(--display);color:var(--line)}
+.letters span.lost{background:var(--red);border-color:var(--red);color:#2a0606}
+.prog{display:flex;gap:6px;align-items:center}
+.prog i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mute)}
+.prog i.done{background:var(--mint);border-color:var(--mint)}
+.prog i.now{border-color:var(--yellow);background:var(--yellow)}
+.feed{min-height:1.5em;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.feed.ok{color:var(--mint)} .feed.bad{color:var(--red)}
+.result{position:absolute;inset:0;z-index:10;background:rgba(14,26,43,.94);display:flex;align-items:center;justify-content:center;
+  padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.result .card{display:grid;gap:14px;text-align:center;max-width:380px;width:100%}
+.result h3{font:400 clamp(44px,15vw,72px)/.95 var(--display);text-transform:uppercase}
+.result h3.win{color:var(--mint)} .result h3.lose{color:var(--red)}
+@media (prefers-reduced-motion:reduce){.trick.pop,.mult.bump,.eye{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- MENU -->
+<section id="menu" class="screen on">
+  <div class="brand">Skate de<br>Bolsillo</div>
+  <div class="slot" data-demo="menu"></div>
+  <div class="menuBtns">
+    <button id="btnPlay" class="primary" type="button">Jugar</button>
+    <button id="btnIndex" type="button">Trucos</button>
+  </div>
+  <div id="warn" hidden></div>
+  <div class="safe"><b>Cuidado.</b> Lánzalo bajo, 30 a 50 cm, sobre una cama o sofá y con funda. Una caída al piso puede romper la pantalla.</div>
+</section>
+
+<!-- ELEGIR MODO -->
+<section id="play" class="screen">
+  <div class="bar"><h2>Jugar</h2><button class="exit" data-go="menu" type="button">Salir</button></div>
+  <div class="menuBtns">
+    <button id="btnSkate" class="big" type="button"><b>SKATE</b><span>Batalla con el entrenador. Copia sus 5 trucos para ganar.</span></button>
+    <button id="btnSolo" class="big" type="button"><b>Solo</b><span>Haz trucos lanzando el cel. Cada truco seguido sube el multiplicador.</span></button>
+  </div>
+  <div class="safe">Atrapa el cel con la parte de la <b>cámara</b> sobre tus manos, pantalla hacia arriba. Si cae con la pantalla hacia abajo, es FAIL.</div>
+</section>
+
+<!-- INDICE -->
+<section id="index" class="screen">
+  <div class="bar"><h2>Trucos</h2><button class="exit" data-go="menu" type="button">Salir</button></div>
+  <ul id="list" class="list"></ul>
+</section>
+
+<!-- APRENDER -->
+<section id="learn" class="screen">
+  <div class="bar"><h2>Aprender</h2><button class="exit" data-go="index" type="button">Salir</button></div>
+  <div class="slot" data-demo="learn"></div>
+  <div class="tname" id="lName">Ollie</div>
+  <div class="dots" id="lLvl"></div>
+  <ol class="steps" id="lSteps"></ol>
+  <div class="row"><button id="lAgain" class="primary" type="button">Ver otra vez</button></div>
+</section>
+
+<!-- SOLO -->
+<section id="solo" class="screen">
+  <div class="bar">
+    <div class="scores">
+      <div><span class="lbl">Puntos</span><b id="score">0</b></div>
+      <div><span class="lbl">Récord</span><b id="best">0</b></div>
+    </div>
+    <button class="exit" data-go="play" type="button">Salir</button>
+  </div>
+  <section class="stage" aria-live="polite">
+    <div id="sTrick" class="trick idle">Lanza el cel</div>
+    <div id="sPts" class="pts">&nbsp;</div>
+    <div id="sComboBox" class="combo" hidden>
+      <div id="sMult" class="mult" hidden>x2</div>
+      <div class="meterWrap">
+        <span id="sComboLbl" class="lbl">Combo</span>
+        <div class="meter"><i id="sFill"></i></div>
+      </div>
+    </div>
+  </section>
+  <div class="status"><span id="sChip" class="chip">Listo</span><span id="sSpin" class="spin"></span></div>
+  <ol id="sHist" class="hist"></ol>
+  <div id="sSim" class="sim" hidden></div>
+  <div class="row"><button class="simBtn" data-sim="sSim" type="button">Simulador</button><button id="sndBtn" type="button">Sonido: sí</button></div>
+</section>
+
+<!-- BATALLA SKATE -->
+<section id="battle" class="screen">
+  <div class="bar"><div class="letters" id="bLetters"></div><button class="exit" data-go="play" type="button">Salir</button></div>
+  <div class="slot small" data-demo="battle"></div>
+  <div class="prog" id="bProg" style="justify-content:center"></div>
+  <div class="tname" id="bName" style="text-align:center;font-size:clamp(30px,9vw,44px)">&nbsp;</div>
+  <div id="bFeed" class="feed">&nbsp;</div>
+  <div class="status"><span id="bChip" class="chip">Mira al entrenador</span><span id="bSpin" class="spin"></span></div>
+  <div id="bSim" class="sim" hidden></div>
+  <div class="row"><button id="bAgain" type="button">Ver otra vez</button><button class="simBtn" data-sim="bSim" type="button">Simulador</button></div>
+  <div id="bResult" class="result" hidden>
+    <div class="card">
+      <h3 id="bResTitle" class="win">Ganaste</h3>
+      <p id="bResMsg"></p>
+      <button id="bRetry" class="primary" type="button">Otra batalla</button>
+      <button data-go="play" type="button">Salir</button>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/*LOGIC-START*/
+const CFG = {
+  freeFall: 5, freeSamples: 3, landSustain: 8.5, landSamples: 4, impact: 15,
+  minAir: 140, maxAir: 3000, settleFrom: 120, settleTo: 400, faceUpMin: 3,
+  comboWindow: 6000, maxMult: 10
+};
+function halves(deg){ return Math.floor((Math.abs(deg) + 50) / 180); }
+function roll(h, pos, neg, s){
+  const nm = s > 0 ? pos : neg;
+  if (h === 1) return 'Medio ' + nm;
+  if (h % 2 === 1) return (h * 180) + ' ' + nm;
+  const n = h / 2;
+  return (n === 1 ? '' : n === 2 ? 'Doble ' : n === 3 ? 'Triple ' : n + 'x ') + nm;
+}
+function shove(h, s){
+  const n = h === 1 ? 'Pop Shove-it' : (h * 180) + ' Shove-it';
+  return s > 0 ? n : 'FS ' + n;
+}
+function classify(rx, ry, rz){
+  const hx = halves(rx), hy = halves(ry), hz = halves(rz);
+  const sx = Math.sign(rx), sy = Math.sign(ry), sz = Math.sign(rz);
+  let name;
+  if (!hx && !hy && !hz) name = 'Ollie';
+  else if (hx && hy && hz) name = 'Caos 3D';
+  else if (!hx && hy === 2 && hz === 1) name = sy > 0 ? 'Varial Kickflip' : 'Varial Heelflip';
+  else if (!hx && hy === 2 && hz === 2) name = sy > 0 ? 'Tre Flip' : 'Laser Flip';
+  else {
+    const p = [];
+    if (hx) p.push(roll(hx, 'Impossible', 'Impossible Inverso', sx));
+    if (hy) p.push(roll(hy, 'Kickflip', 'Heelflip', sy));
+    if (hz) p.push(shove(hz, sz));
+    name = p.join(' + ');
+  }
+  return { name, base: 60 + hz * 70 + hy * 90 + hx * 110, hx, hy, hz };
+}
+/*LOGIC-END*/
+
+/* ---------- catalogo de trucos ---------- */
+// rx: punta a punta, ry: sobre el lado largo, rz: giro plano (grados)
+const TRICKS = [
+  { name: 'Ollie',            rx: 0,   ry: 0,   rz: 0,    lvl: 1, desc: 'Sin giro. Lánzalo recto hacia arriba.',
+    how: 'Lánzalo recto hacia arriba, sin girar nada.' },
+  { name: 'Pop Shove-it',     rx: 0,   ry: 0,   rz: 180,  lvl: 2, desc: 'Media vuelta plana, como una hélice.',
+    how: 'Al soltarlo, gira la muñeca para que el cel dé media vuelta plana, como una hélice.' },
+  { name: 'FS Pop Shove-it',  rx: 0,   ry: 0,   rz: -180, lvl: 2, desc: 'Media vuelta plana hacia el otro lado.',
+    how: 'Igual que el Pop Shove-it, pero la media vuelta plana va hacia el otro lado.' },
+  { name: 'Kickflip',         rx: 0,   ry: 360, rz: 0,    lvl: 3, desc: 'Una vuelta sobre su lado largo, como rodar un tronco.',
+    how: 'Al soltarlo, hazlo rodar una vuelta completa sobre su lado largo, como un tronco.' },
+  { name: 'Heelflip',         rx: 0,   ry: -360, rz: 0,   lvl: 3, desc: 'Un kickflip hacia el otro lado.',
+    how: 'Igual que el Kickflip, pero rodando hacia el otro lado.' },
+  { name: '360 Shove-it',     rx: 0,   ry: 0,   rz: 360,  lvl: 3, desc: 'Una vuelta plana completa.',
+    how: 'Gira la muñeca fuerte para que el cel dé una vuelta plana completa, como una hélice rápida.' },
+  { name: 'Varial Kickflip',  rx: 0,   ry: 360, rz: 180,  lvl: 4, desc: 'Kickflip más media vuelta plana.',
+    how: 'Combina las dos cosas: una vuelta sobre su lado largo y a la vez media vuelta plana.' },
+  { name: 'Impossible',       rx: 360, ry: 0,   rz: 0,    lvl: 4, desc: 'Una vuelta de punta a punta, como una rueda.',
+    how: 'Hazlo dar una vuelta de punta a punta, como una rueda de carreta, sin girar de lado.' },
+  { name: 'Tre Flip',         rx: 0,   ry: 360, rz: 360,  lvl: 5, desc: 'Kickflip más vuelta plana completa.',
+    how: 'Una vuelta sobre su lado largo y a la vez una vuelta plana completa. Es el más difícil de coordinar.' },
+  { name: 'Doble Kickflip',   rx: 0,   ry: 720, rz: 0,    lvl: 5, desc: 'Dos vueltas sobre su lado largo.',
+    how: 'Lánzalo un poco más alto y hazlo rodar dos vueltas completas sobre su lado largo.' }
+];
+TRICKS.forEach(t => { t.k = classify(t.rx, t.ry, t.rz); });
+
+const $ = id => document.getElementById(id);
+const UA = navigator.userAgent || '';
+const isIOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const zSign = isIOS ? -1 : 1;
+function load(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+const dots = n => '●'.repeat(n) + '○'.repeat(5 - n);
+
+const S = {
+  screen: 'menu', listening: false, onLand: null,
+  phase: 'off', free: 0, pre: { x: 0, y: 0, z: 0 }, preT: 0, rot: { x: 0, y: 0, z: 0 },
+  tAir: 0, land: 0, last: 0, gz: [], tLand: 0, pending: null,
+  score: 0, best: load('sb.best', 0), combo: 0, comboEnd: 0, hist: [],
+  sound: true, sensorsOn: false, gotEvents: false, hasGyro: false, noSensors: false, wl: null
+};
+
+/* ---------- sonido ---------- */
+let ac = null;
+function initAudio(){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
+function beep(f, d, type, vol, delay){
+  if (!S.sound || !ac) return;
+  try {
+    const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'square'; o.frequency.value = f;
+    g.gain.setValueAtTime(vol || .07, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch (e) {}
+}
+function sfx(kind, m){
+  if (kind === 'ok') { beep(440 + 40 * (m || 1), .1, 'square', .06); beep(660 + 60 * (m || 1), .14, 'square', .06, .09); }
+  else if (kind === 'bail') beep(150, .3, 'sawtooth', .08);
+  else if (kind === 'win') { [523, 659, 784, 1047].forEach((f, i) => beep(f, .16, 'square', .06, i * .12)); }
+}
+function vibe(p){ try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+/* ---------- foca entrenadora ---------- */
+const DEMO_HTML = `
+<div class="demo">
+  <div class="floor"></div>
+  <div class="bubble"></div>
+  <svg class="seal" viewBox="0 0 300 260" aria-hidden="true">
+    <ellipse cx="150" cy="200" rx="100" ry="58" fill="#8FB3D9"/>
+    <ellipse cx="150" cy="214" rx="62" ry="40" fill="#DCE9F5"/>
+    <ellipse cx="82" cy="244" rx="30" ry="10" fill="#7BA0C7"/>
+    <ellipse cx="218" cy="244" rx="30" ry="10" fill="#7BA0C7"/>
+    <ellipse cx="62" cy="200" rx="14" ry="34" fill="#7BA0C7" transform="rotate(18 62 200)"/>
+    <circle cx="150" cy="112" r="54" fill="#8FB3D9"/>
+    <ellipse cx="150" cy="130" rx="32" ry="23" fill="#DCE9F5"/>
+    <ellipse cx="150" cy="119" rx="10" ry="6.5" fill="#16263D"/>
+    <path d="M150 125 q-6 12 -17 7 M150 125 q6 12 17 7" fill="none" stroke="#16263D" stroke-width="3" stroke-linecap="round"/>
+    <g stroke="#DCE9F5" stroke-width="2" stroke-linecap="round">
+      <line x1="122" y1="126" x2="92" y2="120"/><line x1="122" y1="132" x2="92" y2="136"/>
+      <line x1="178" y1="126" x2="208" y2="120"/><line x1="178" y1="132" x2="208" y2="136"/>
+    </g>
+    <g class="eye"><circle cx="128" cy="102" r="8" fill="#16263D"/><circle cx="125.5" cy="99" r="2.6" fill="#fff"/></g>
+    <g class="eye"><circle cx="172" cy="102" r="8" fill="#16263D"/><circle cx="169.5" cy="99" r="2.6" fill="#fff"/></g>
+    <path d="M98 86 Q150 28 202 86 Z" fill="#FFD23F"/>
+    <rect x="96" y="82" width="108" height="11" rx="5" fill="#FF4D8D"/>
+    <circle cx="150" cy="40" r="9" fill="#FF4D8D"/>
+    <path d="M132 158 Q150 168 168 158" fill="none" stroke="#16263D" stroke-width="2"/>
+    <circle cx="150" cy="170" r="7" fill="#FFD23F" stroke="#16263D" stroke-width="2"/>
+    <g class="flip" style="transform-origin:190px 214px"><ellipse cx="208" cy="188" rx="15" ry="33" fill="#7BA0C7" transform="rotate(-32 208 188)"/></g>
+  </svg>
+  <div class="phoneWrap"><div class="ph">
+    <div class="face front"><div class="scr"></div><div class="nav"></div><div class="keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="face back"><i></i></div>
+  </div></div>
+</div>`;
+
+const demos = [];
+function mountDemo(slot){
+  slot.innerHTML = DEMO_HTML;
+  const el = slot.firstElementChild;
+  const d = {
+    el, wrap: el.querySelector('.phoneWrap'), ph: el.querySelector('.ph'),
+    flip: el.querySelector('.flip'), bubble: el.querySelector('.bubble'), timer: null, anims: []
+  };
+  d.say = t => { d.bubble.textContent = t; };
+  d.stop = () => { clearTimeout(d.timer); d.timer = null; d.anims.forEach(a => { try { a.cancel(); } catch (e) {} }); d.anims = []; };
+  d.once = t => {
+    const dur = 1200;
+    const r0 = 'rotateX(0deg) rotateY(0deg) rotateZ(0deg)';
+    const r1 = 'rotateX(' + t.rx + 'deg) rotateY(' + t.ry + 'deg) rotateZ(' + t.rz + 'deg)';
+    d.anims = [
+      d.wrap.animate([
+        { transform: 'translateY(0)', easing: 'cubic-bezier(.2,.75,.35,1)' },
+        { transform: 'translateY(-150px)', easing: 'cubic-bezier(.65,0,.8,.3)' },
+        { transform: 'translateY(0)' }], { duration: dur }),
+      d.ph.animate([
+        { transform: r0, offset: 0 }, { transform: r0, offset: .1 },
+        { transform: r1, offset: .9 }, { transform: r1, offset: 1 }], { duration: dur, easing: 'linear' }),
+      d.flip.animate([
+        { transform: 'rotate(0deg)' }, { transform: 'rotate(-38deg)', offset: .12 },
+        { transform: 'rotate(-38deg)', offset: .8 }, { transform: 'rotate(0deg)' }], { duration: dur })
+    ];
+  };
+  d.play = (t, times) => {
+    d.stop();
+    let n = 0;
+    const run = () => { if (n >= times) return; n++; d.once(t); d.timer = setTimeout(run, 2300); };
+    run();
+  };
+  d.cycle = list => {
+    d.stop();
+    let i = 0;
+    const run = () => { d.once(list[i % list.length]); i++; d.timer = setTimeout(run, 2600); };
+    run();
+  };
+  demos.push(d);
+  return d;
+}
+function stopDemos(){ demos.forEach(d => d.stop()); }
+
+/* ---------- deteccion de lanzamiento ---------- */
+function setChip(t, cls){
+  const c = $(S.screen === 'battle' ? 'bChip' : 'sChip');
+  c.textContent = t; c.className = 'chip ' + (cls || '');
+}
+function setSpin(r){
+  $(S.screen === 'battle' ? 'bSpin' : 'sSpin').textContent =
+    'Shove ' + Math.round(r.z) + '° · Flip ' + Math.round(r.y) + '° · Volteo ' + Math.round(r.x) + '°';
+}
+function resetIdle(){ S.phase = 'idle'; S.free = 0; S.pre = { x: 0, y: 0, z: 0 }; S.preT = 0; S.land = 0; }
+function cool(){
+  S.phase = 'cool';
+  setTimeout(() => { if (S.phase === 'cool') resetIdle(); }, 600);
+}
+function startAir(now){
+  S.phase = 'air'; S.tAir = now - S.preT;
+  S.rot = { x: S.pre.x, y: S.pre.y, z: S.pre.z }; S.land = 0;
+  setChip('En el aire', 'air');
+}
+function land(now, dt){
+  const air = Math.max(0, now - S.tAir - S.land * dt);
+  if (air < CFG.minAir) { resetIdle(); setChip(S.listening ? 'Listo' : ''); return; }
+  S.pending = { air, rot: { x: S.rot.x, y: S.rot.y, z: S.rot.z } };
+  S.phase = 'landing'; S.gz = []; S.tLand = now;
+  setChip('Aterrizando', 'air');
+}
+function deliver(rot, air, faceUp){
+  setSpin(rot);
+  if (S.onLand) S.onLand(classify(rot.x, rot.y, rot.z), air, faceUp, rot);
+}
+function onMotion(e){
+  const g = e.accelerationIncludingGravity;
+  if (!g || g.x == null) return;
+  S.gotEvents = true;
+  const r = e.rotationRate;
+  if (r && (r.alpha != null || r.beta != null || r.gamma != null)) S.hasGyro = true;
+  if (!S.listening) return;
+  const now = performance.now();
+  let dt = S.last ? now - S.last : 16;
+  S.last = now;
+  dt = Math.min(100, Math.max(1, dt));
+  const mag = Math.hypot(g.x, g.y, g.z);
+  const rr = r || {};
+  const rx = (rr.beta || 0) * dt / 1000, ry = (rr.gamma || 0) * dt / 1000, rz = (rr.alpha || 0) * dt / 1000;
+  if (S.phase === 'idle') {
+    if (mag < CFG.freeFall) {
+      S.free++; S.pre.x += rx; S.pre.y += ry; S.pre.z += rz; S.preT += dt;
+      if (S.free >= CFG.freeSamples) startAir(now);
+    } else { S.free = 0; S.pre = { x: 0, y: 0, z: 0 }; S.preT = 0; }
+  } else if (S.phase === 'air') {
+    S.rot.x += rx; S.rot.y += ry; S.rot.z += rz;
+    setSpin(S.rot);
+    if (mag > CFG.impact) land(now, dt);
+    else {
+      if (mag > CFG.landSustain) S.land++; else S.land = 0;
+      if (S.land >= CFG.landSamples) land(now, dt);
+    }
+    if (S.phase === 'air' && now - S.tAir > CFG.maxAir) { resetIdle(); setChip('Vuelo muy largo, no cuenta', 'err'); }
+  } else if (S.phase === 'landing') {
+    const el = now - S.tLand;
+    if (el > CFG.settleFrom) S.gz.push(g.z * zSign);
+    if (el > CFG.settleTo) {
+      const avg = S.gz.length ? S.gz.reduce((a, b) => a + b, 0) / S.gz.length : 0;
+      const p = S.pending;
+      cool();
+      deliver(p.rot, p.air, avg > CFG.faceUpMin);
+    }
+  }
+}
+
+/* ---------- sensores ---------- */
+function warn(msg){ const w = $('warn'); w.textContent = msg; w.hidden = !msg; }
+async function keepAwake(){ try { if ('wakeLock' in navigator) S.wl = await navigator.wakeLock.request('screen'); } catch (e) {} }
+async function ensureSensors(){
+  if (S.sensorsOn) return;
+  initAudio();
+  warn('');
+  if (!window.isSecureContext) { warn('Los sensores solo funcionan desde una dirección https://. Puedes jugar con el simulador.'); S.noSensors = true; return; }
+  if (typeof DeviceMotionEvent === 'undefined') { warn('Este navegador no tiene sensores de movimiento. Puedes jugar con el simulador.'); S.noSensors = true; return; }
+  try {
+    if (typeof DeviceMotionEvent.requestPermission === 'function') {
+      const res = await DeviceMotionEvent.requestPermission();
+      if (res !== 'granted') { warn('Permiso de movimiento denegado. Puedes jugar con el simulador.'); S.noSensors = true; return; }
+    }
+  } catch (e) { warn('No pude pedir el permiso de sensores. Puedes jugar con el simulador.'); S.noSensors = true; return; }
+  window.addEventListener('devicemotion', onMotion);
+  S.sensorsOn = true;
+  keepAwake();
+  setTimeout(() => {
+    if (!S.gotEvents || !S.hasGyro) { S.noSensors = true; showSimIfNeeded(); }
+  }, 1600);
+}
+function showSimIfNeeded(){
+  if (!S.noSensors) return;
+  const id = S.screen === 'battle' ? 'bSim' : S.screen === 'solo' ? 'sSim' : null;
+  if (id) { $(id).hidden = false; setChip('Sin sensores: usa el simulador', 'err'); }
+}
+
+/* ---------- simulador ---------- */
+function simThrow(t, faceUp){
+  if (!S.listening) return;
+  deliver({ x: t.rx, y: t.ry, z: t.rz }, 520, faceUp !== false);
+}
+function buildSim(id, extra){
+  const el = $(id);
+  if (extra) {
+    const b = document.createElement('button');
+    b.textContent = extra.label; b.className = 'pink';
+    b.addEventListener('click', extra.fn);
+    el.append(b);
+  }
+  TRICKS.forEach(t => {
+    const b = document.createElement('button');
+    b.textContent = t.name;
+    b.addEventListener('click', () => simThrow(t, true));
+    el.append(b);
+  });
+  const f = document.createElement('button');
+  f.textContent = 'Caer pantalla abajo'; f.className = 'pink';
+  f.addEventListener('click', () => simThrow(TRICKS[0], false));
+  el.append(f);
+}
+
+/* ---------- navegacion ---------- */
+const screens = [...document.querySelectorAll('.screen')];
+let menuDemo, learnDemo, battleDemo;
+function go(id){
+  stopDemos(); clearTimeout(B.timer);
+  S.listening = false; S.onLand = null; S.screen = id;
+  screens.forEach(s => s.classList.toggle('on', s.id === id));
+  if (id === 'menu') { menuDemo.say('¡Hola! Soy el Coach Foca. ¡Aprende a lanzar!'); menuDemo.cycle(TRICKS); }
+  if (id === 'solo') soloStart();
+  if (id === 'battle') battleStart();
+  if (id === 'index') $('index').scrollTop = 0;
+}
+
+/* ---------- modo solo ---------- */
+function soloShow(text, cls){
+  const el = $('sTrick');
+  el.textContent = text;
+  el.className = 'trick ' + (cls || '') + (text.length > 16 ? ' long' : '');
+  void el.offsetWidth; el.classList.add('pop');
+}
+function soloScore(){
+  if (S.score > S.best) { S.best = S.score; save('sb.best', S.best); }
+  $('score').textContent = S.score.toLocaleString('es');
+  $('best').textContent = S.best.toLocaleString('es');
+}
+function soloCombo(bump){
+  $('sComboBox').hidden = S.combo < 1;
+  const m = $('sMult');
+  m.hidden = S.combo < 2;
+  m.textContent = 'x' + Math.min(CFG.maxMult, S.combo);
+  $('sComboLbl').textContent = S.combo < 2 ? 'Encadena otro truco' : 'Combo de ' + S.combo;
+  if (bump && S.combo >= 2) { m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }
+}
+function soloHist(){
+  const ol = $('sHist'); ol.textContent = '';
+  S.hist.slice(0, 5).forEach(h => {
+    const li = document.createElement('li');
+    const a = document.createElement('span'), b = document.createElement('span');
+    a.textContent = h.name + (h.mult > 1 ? '  x' + h.mult : '');
+    b.textContent = '+' + h.pts.toLocaleString('es');
+    li.append(a, b); ol.append(li);
+  });
+}
+function soloStart(){
+  S.score = 0; S.combo = 0; S.hist = [];
+  soloShow('Lanza el cel', 'idle'); $('sPts').innerHTML = '&nbsp;';
+  $('sSpin').textContent = '';
+  soloScore(); soloCombo(); soloHist();
+  S.onLand = soloLand; S.listening = true; resetIdle();
+  setChip('Listo');
+  showSimIfNeeded();
+}
+function soloLand(r, air, faceUp){
+  if (!faceUp) {
+    const had = S.combo;
+    S.combo = 0; soloCombo();
+    soloShow('FAIL', 'bail');
+    $('sPts').textContent = (had >= 2 ? 'Combo perdido. ' : '') + 'Atrápalo con la cámara sobre tus manos';
+    sfx('bail'); vibe([120, 60, 120]); setChip('FAIL', 'err');
+    return;
+  }
+  S.combo++;
+  const mult = Math.min(CFG.maxMult, S.combo);
+  const pts = (r.base + Math.min(100, Math.round(air / 10))) * mult;
+  S.score += pts;
+  S.comboEnd = performance.now() + CFG.comboWindow;
+  S.hist.unshift({ name: r.name, mult, pts }); S.hist = S.hist.slice(0, 20);
+  soloShow(r.name);
+  $('sPts').textContent = '+' + pts.toLocaleString('es') + (mult > 1 ? '  ·  x' + mult : '') + '  ·  ' + (air / 1000).toFixed(2) + ' s en el aire';
+  soloScore(); soloCombo(true); soloHist();
+  sfx('ok', mult); vibe(40); setChip('Aterrizaje limpio', 'air');
+}
+function tick(){
+  if (S.screen === 'solo' && S.combo > 0) {
+    const rem = S.comboEnd - performance.now();
+    if (rem <= 0) {
+      const n = S.combo; S.combo = 0; soloCombo();
+      if (n >= 2) $('sPts').textContent = 'Combo cerrado: ' + n + ' trucos';
+    } else $('sFill').style.transform = 'scaleX(' + (rem / CFG.comboWindow) + ')';
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- modo SKATE (batalla) ---------- */
+const B = { seq: [], i: 0, letters: 0, timer: null };
+function pickSeq(){
+  return [1, 2, 3, 4, 5].map(l => {
+    const pool = TRICKS.filter(t => t.lvl === l);
+    return pool[Math.floor(Math.random() * pool.length)];
+  });
+}
+function bFeed(text, cls){ const f = $('bFeed'); f.textContent = text || ' '; f.className = 'feed ' + (cls || ''); }
+function bRender(){
+  const L = $('bLetters'); L.textContent = '';
+  'SKATE'.split('').forEach((c, i) => {
+    const s = document.createElement('span'); s.textContent = c;
+    if (i < B.letters) s.className = 'lost'; L.append(s);
+  });
+  const P = $('bProg'); P.textContent = '';
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement('i');
+    d.className = i < B.i ? 'done' : i === B.i ? 'now' : '';
+    P.append(d);
+  }
+}
+function battleStart(){
+  B.seq = pickSeq(); B.i = 0; B.letters = 0;
+  $('bResult').hidden = true; $('bSpin').textContent = '';
+  bRender(); coachTurn();
+  showSimIfNeeded();
+}
+function coachTurn(msg){
+  const t = B.seq[B.i];
+  S.listening = false; S.onLand = battleLand;
+  $('bName').textContent = t.name;
+  bFeed('');
+  battleDemo.say(msg || ('Truco ' + (B.i + 1) + ' de 5: ' + t.name));
+  setChip('Mira al entrenador');
+  battleDemo.play(t, 2);
+  clearTimeout(B.timer);
+  B.timer = setTimeout(() => {
+    battleDemo.say('¡Tu turno! Cópialo');
+    setChip('Tu turno', 'air'); S.listening = true; resetIdle();
+  }, 4900);
+}
+function battleLand(r, air, faceUp){
+  const t = B.seq[B.i], k = t.k;
+  S.listening = false;
+  if (!faceUp) return battleMiss('FAIL: cayó con la pantalla abajo', 'Otra vez: ' + t.name);
+  if (r.hx === k.hx && r.hy === k.hy && r.hz === k.hz) {
+    B.i++; bRender(); sfx('ok', B.i); vibe(40);
+    bFeed('¡Bien! Copiaste ' + t.name, 'ok'); setChip('¡Bien!', 'air');
+    if (B.i >= 5) { B.timer = setTimeout(() => battleEnd(true), 1100); return; }
+    battleDemo.say('¡Bien hecho!');
+    B.timer = setTimeout(() => coachTurn(), 1500);
+    return;
+  }
+  battleMiss('Hiciste ' + r.name + ', pedía ' + t.name, 'Casi. Mira otra vez');
+}
+function battleMiss(feed, say){
+  const t = B.seq[B.i];
+  B.letters++; bRender(); sfx('bail'); vibe([120, 60, 120]);
+  bFeed(feed, 'bad'); setChip('Letra perdida', 'err');
+  if (B.letters >= 5) { B.timer = setTimeout(() => battleEnd(false), 1300); return; }
+  B.timer = setTimeout(() => coachTurn(say), 1600);
+}
+function battleEnd(win){
+  S.listening = false;
+  $('bResTitle').textContent = win ? 'Ganaste' : 'Perdiste';
+  $('bResTitle').className = win ? 'win' : 'lose';
+  $('bResMsg').textContent = win ? 'Copiaste los 5 trucos del entrenador.' : 'Se completó S-K-A-T-E. ¡Inténtalo de nuevo!';
+  $('bResult').hidden = false;
+  if (win) sfx('win'); else sfx('bail');
+}
+
+/* ---------- indice y aprender ---------- */
+function openLearn(t){
+  go('learn');
+  $('lName').textContent = t.name;
+  $('lLvl').textContent = 'Dificultad ' + dots(t.lvl);
+  const ol = $('lSteps'); ol.textContent = '';
+  ['Sostén el cel con la pantalla hacia arriba, plano como una tabla.', t.how,
+   'Atrápalo con la parte de la cámara sobre tus manos, pantalla hacia arriba.'].forEach(s => {
+    const li = document.createElement('li'); li.textContent = s; ol.append(li);
+  });
+  learnDemo.say('Mira cómo lo hago: ' + t.name);
+  learnDemo.play(t, Infinity);
+  $('lAgain').onclick = () => learnDemo.play(t, Infinity);
+}
+function buildIndex(){
+  const ul = $('list');
+  TRICKS.forEach(t => {
+    const li = document.createElement('li');
+    const info = document.createElement('div'); info.className = 'info';
+    const n = document.createElement('div'); n.className = 'nm'; n.textContent = t.name;
+    const d = document.createElement('div'); d.className = 'ds'; d.textContent = t.desc;
+    const dd = document.createElement('div'); dd.className = 'dots'; dd.textContent = dots(t.lvl);
+    info.append(n, d, dd);
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Aprender'; b.className = 'pink';
+    b.addEventListener('click', () => openLearn(t));
+    li.append(info, b); ul.append(li);
+  });
+}
+
+/* ---------- arranque ---------- */
+menuDemo = mountDemo(document.querySelector('[data-demo="menu"]'));
+learnDemo = mountDemo(document.querySelector('[data-demo="learn"]'));
+battleDemo = mountDemo(document.querySelector('[data-demo="battle"]'));
+buildIndex();
+buildSim('sSim');
+buildSim('bSim', { label: 'Copiar el truco del entrenador', fn: () => { if (B.seq[B.i]) simThrow(B.seq[B.i], true); } });
+
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+document.querySelectorAll('.simBtn').forEach(b => b.addEventListener('click', () => { const p = $(b.dataset.sim); p.hidden = !p.hidden; }));
+$('btnPlay').addEventListener('click', async () => { initAudio(); await ensureSensors(); go('play'); });
+$('btnIndex').addEventListener('click', () => go('index'));
+$('btnSkate').addEventListener('click', () => go('battle'));
+$('btnSolo').addEventListener('click', () => go('solo'));
+$('bAgain').addEventListener('click', () => { const t = B.seq[B.i]; if (t) { battleDemo.say(t.name); battleDemo.play(t, 1); } });
+$('bRetry').addEventListener('click', battleStart);
+$('sndBtn').addEventListener('click', () => { S.sound = !S.sound; $('sndBtn').textContent = 'Sonido: ' + (S.sound ? 'sí' : 'no'); initAudio(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (S.phase === 'air' || S.phase === 'landing') resetIdle(); }
+  else if (S.sensorsOn) keepAwake();
+});
+
+soloScore();
+go('menu');
+requestAnimationFrame(tick);
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (window.__SB_TEST) window.__SB = { S, B, go, TRICKS, classify, simThrow, onMotion, openLearn, battleLand };
+})();
+</script>
+</body>
+</html>
